@@ -144,8 +144,6 @@
   .result{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
   .result h3{font-size:1.15rem;margin-bottom:8px}
   .result pre{white-space:pre-wrap;font-family:inherit;background:var(--surface);border:1px dashed var(--brass);border-radius:12px;padding:16px;font-size:.97rem;line-height:1.8;margin:0 0 14px;min-height:120px}
-  .copy-btn{width:100%;background:var(--deep);color:#f0d69a;border:none;border-radius:12px;padding:13px;font-weight:700;cursor:pointer;font-size:1rem}
-  .copy-btn:disabled{opacity:.45;cursor:not-allowed}
   .result .small{font-size:.88rem;color:var(--ink2);margin-top:12px}
   .ok{color:#2e7d32;font-weight:700}
   @media (prefers-color-scheme: dark){.ok{color:#8fd18f}}
@@ -339,7 +337,7 @@
               <span class="sheer"></span>
             </div>
           </div>
-          <p class="note">صوّر الحائط بالموبايل وابعت الصورة مع المقاسات في طلبك — الصورة بتساعدنا نرشّح لك الخامة والشكل الأنسب.</p>
+          <p class="note">لو مش متأكد من مقاس، اكتبه تقريبي في الملاحظات وهنأكد معاك المقاس النهائي قبل ما نبدأ التنفيذ.</p>
         </div>
       </div>
       <div class="bridge"><p>خدت مقاساتك؟ قبل ما تطلب، اعرف مدة التنفيذ وطريقة الدفع.</p><a href="#terms">شوف شروط التنفيذ والدفع</a></div>
@@ -368,7 +366,7 @@
     <div class="wrap">
       <div class="sec-head">
         <h2>آخر خطوة: اطلب ستارتك</h2>
-        <p>سيب بياناتك ومقاساتك، وهنجهّز لك رسالة بالطلب تنسخها وتبعتها لنا على طول.</p>
+        <p>سيب بياناتك ومقاساتك، ودوس الزر مرة واحدة — رسالة الطلب هتتجهّز وتتنسخ جاهزة، الصقها في أي رسالة وابعتها لنا.</p>
       </div>
       <div class="order-grid">
         <form class="order" id="orderForm">
@@ -397,13 +395,12 @@
             </div>
           </div>
           <div class="field"><label for="f-notes">ملاحظات</label><textarea id="f-notes" placeholder="اللون اللي في دماغك، مقاس بيت الستارة لو موجود، أو أي تفاصيل تانية…"></textarea></div>
-          <button class="submit" type="submit">جهّز طلبك</button>
+          <button class="submit" type="submit">جهّز وانسخ طلبك</button>
         </form>
         <div class="result">
           <h3>رسالة الطلب</h3>
-          <pre id="orderText">املأ البيانات ودوس «جهّز طلبك»، وهتتكوّن هنا رسالة الطلب كاملة جاهزة للنسخ.</pre>
-          <button class="copy-btn" id="copyBtn" type="button" disabled>انسخ الطلب</button>
-          <p class="small" id="copyState">بعد ما تجهّز الطلب، انسخ الرسالة وابعتها لنا.</p>
+          <pre id="orderText">املأ البيانات ودوس «جهّز وانسخ طلبك»، وهتتكوّن هنا رسالة الطلب كاملة وتتنسخ على طول.</pre>
+          <p class="small" id="copyState">بضغطة واحدة: الرسالة بتتجهّز وبتتنسخ، وبعدها الصقها في أي رسالة وابعتها لنا.</p>
         </div>
       </div>
     </div>
@@ -470,10 +467,9 @@
   });
   document.getElementById('lbClose').addEventListener('click', function(){ dlg.close(); });
   dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); });
-  // Order builder
+  // Order builder: one press builds the message and copies it
   var form = document.getElementById('orderForm');
   var out = document.getElementById('orderText');
-  var copyBtn = document.getElementById('copyBtn');
   var copyState = document.getElementById('copyState');
   function val(id){ return document.getElementById(id).value.trim(); }
   form.addEventListener('submit', function(e){
@@ -490,23 +486,20 @@
     lines.push('بيت الستارة: ' + val('f-house'));
     lines.push('الخدمة: ' + val('f-service'));
     if (val('f-notes')) lines.push('ملاحظات: ' + val('f-notes'));
-    out.textContent = lines.join('\n');
-    copyBtn.disabled = false;
-    copyState.innerHTML = 'طلبك جاهز — انسخ الرسالة وابعتها لنا، وهنأكد معاك المقاسات والسعر قبل ما نبدأ التنفيذ.';
+    var text = lines.join('\n');
+    out.textContent = text;
     out.scrollIntoView({behavior:'smooth', block:'center'});
-  });
-  copyBtn.addEventListener('click', function(){
-    var text = out.textContent;
-    function done(){ copyState.innerHTML = '<span class="ok">اتنسخ الطلب — الصقه في رسالة وابعتها لنا.</span>'; }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
-    } else { fallback(); }
+    function copied(){ copyState.innerHTML = '<span class="ok">طلبك اتجهّز واتنسخ — الصقه في رسالة وابعتها لنا، وهنأكد معاك المقاسات والسعر قبل ما نبدأ التنفيذ.</span>'; }
+    function notCopied(){ copyState.innerHTML = 'طلبك اتجهّز فوق — انسخه يدويًا وابعتها لنا، وهنأكد معاك المقاسات والسعر قبل ما نبدأ التنفيذ.'; }
     function fallback(){
       var ta = document.createElement('textarea');
       ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch(err){}
+      try { document.execCommand('copy'); copied(); } catch(err){ notCopied(); }
       document.body.removeChild(ta);
     }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(copied, function(){ fallback(); });
+    } else { fallback(); }
   });
 })();
 </script>
